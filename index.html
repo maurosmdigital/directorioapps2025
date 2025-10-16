@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directorio de Aplicaciones de IA</title>
+    <style>
+        /* --- Importación de Fuentes y Reseteo Básico --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --text-color: #e0e0e0;
+            --text-secondary-color: #b0b0b0;
+            --border-color: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Contenedor Principal y Encabezado --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary-color);
+        }
+
+        /* --- Controles de Búsqueda y Filtros --- */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        #search-input {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #2c2c2c;
+            color: var(--text-color);
+        }
+
+        .filter-select {
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #2c2c2c;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+        
+        #search-input::placeholder {
+            color: var(--text-secondary-color);
+        }
+
+        #search-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(187, 134, 252, 0.5);
+        }
+
+        /* --- Cuadrícula de Tarjetas de Apps --- */
+        #apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .app-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .app-logo-placeholder {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background-color: var(--primary-color);
+            color: #121212;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .app-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .app-description {
+            color: var(--text-secondary-color);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            flex-grow: 1; /* Empuja el footer hacia abajo */
+        }
+        
+        .app-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-category {
+            background-color: #333;
+            color: var(--text-secondary-color);
+            padding: 0.25rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .app-link {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: #121212;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .app-link:hover {
+            background-color: #a362ea;
+        }
+        
+        #no-results {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-secondary-color);
+            display: none; /* Oculto por defecto */
+            grid-column: 1 / -1; /* Ocupa todo el ancho de la cuadrícula */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Directorio de Aplicaciones de IA</h1>
+            <p>Encuentra, filtra y explora 75 herramientas de inteligencia artificial.</p>
+        </header>
+
+        <section class="controls">
+            <input type="text" id="search-input" placeholder="Buscar por nombre o descripción...">
+            <select id="category-filter" class="filter-select">
+                <option value="">Todas las categorías</option>
+            </select>
+            <select id="price-filter" class="filter-select">
+                <option value="">Todos los modelos</option>
+            </select>
+            <select id="platform-filter" class="filter-select">
+                <option value="">Todas las plataformas</option>
+            </select>
+        </section>
+        
+        <main id="apps-grid">
+            </main>
+        
+        <p id="no-results">No se encontraron aplicaciones que coincidan con tu búsqueda.</p>
+    </div>
+
+    <script>
+        // --- 1. BASE DE DATOS DE APLICACIONES ---
+        const appsData = [
+            {"Categoria": "Asistentes Generales", "App": "ChatGPT", "Desarrollador": "OpenAI (EE.UU.)", "Website": "https://chat.openai.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium / Suscripción Plus", "Descripción corta": "Chat conversacional multimodal, generación de texto, código y tareas creativas."},
+            {"Categoria": "Asistentes Generales", "App": "Google Gemini", "Desarrollador": "Google (EE.UU.)", "Website": "https://gemini.google.com", "Plataformas": "Web, Android, iOS", "Modelo de Precio": "Gratuito / Integrado a Google One", "Descripción corta": "Modelo multimodal integrado a Google Workspace y servicios."},
+            {"Categoria": "Asistentes Generales", "App": "Claude", "Desarrollador": "Anthropic (EE.UU.)", "Website": "https://www.anthropic.com/claude", "Plataformas": "Web", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Enfocado en seguridad, instrucciones avanzadas y análisis de texto."},
+            {"Categoria": "Asistentes Generales", "App": "Perplexity", "Desarrollador": "Perplexity Labs (EE.UU.)", "Website": "https://www.perplexity.ai", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Respuestas con citas y fuentes, útil para investigación rápida."},
+            {"Categoria": "Asistentes Generales", "App": "Bing Chat / Copilot", "Desarrollador": "Microsoft (EE.UU.)", "Website": "https://www.bing.com/chat", "Plataformas": "Web, Windows, iOS, Android", "Modelo de Precio": "Gratuito / Integrado a Copilot", "Descripción corta": "Integración con Bing y Microsoft 365 para tareas productivas."},
+            {"Categoria": "Asistentes Generales", "App": "Grok (xAI)", "Desarrollador": "xAI (EE.UU.)", "Website": "https://x.ai", "Plataformas": "Web", "Modelo de Precio": "Gratuito/Pago", "Descripción corta": "Chat orientado a razonamiento y consultas complejas."},
+            {"Categoria": "Asistentes Generales", "App": "Notion AI", "Desarrollador": "Notion Labs (EE.UU.)", "Website": "https://www.notion.so", "Plataformas": "Web, iOS, Android, Desktop", "Modelo de Precio": "Suscripción (incluido en planes)", "Descripción corta": "IA integrada en Notion para generar contenido y organizar notas."},
+            {"Categoria": "Asistentes Generales", "App": "Replit Ghostwriter", "Desarrollador": "Replit (EE.UU.)", "Website": "https://replit.com", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Autocompletado y ayuda para codificar dentro de Replit."},
+            {"Categoria": "Asistentes Generales", "App": "GitHub Copilot", "Desarrollador": "GitHub / Microsoft (EE.UU.)", "Website": "https://github.com/features/copilot", "Plataformas": "VS Code, Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Asistente de programación con integración IDE."},
+            {"Categoria": "Creatividad - Imagen", "App": "Midjourney", "Desarrollador": "Midjourney Inc.", "Website": "https://www.midjourney.com", "Plataformas": "Web, Discord", "Modelo de Precio": "Suscripción", "Descripción corta": "Generador de imágenes con estilo cinematográfico y artístico."},
+            {"Categoria": "Creatividad - Imagen", "App": "DALL·E 3", "Desarrollador": "OpenAI (EE.UU.)", "Website": "https://labs.openai.com", "Plataformas": "Web, integrado en ChatGPT", "Modelo de Precio": "Freemium", "Descripción corta": "Generador de imágenes fotorealistas/conceptuales."},
+            {"Categoria": "Creatividad - Imagen", "App": "Stable Diffusion (interfaces)", "Desarrollador": "Stability AI / Comunidad", "Website": "https://stability.ai", "Plataformas": "Web, Local", "Modelo de Precio": "Freemium / Open-source", "Descripción corta": "Modelos abiertos para generar y ajustar imágenes (SDXL)."},
+            {"Categoria": "Creatividad - Imagen", "App": "Leonardo AI", "Desarrollador": "Leonardo Labs", "Website": "https://leonardo.ai", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Herramienta popular entre diseñadores y concept artists."},
+            {"Categoria": "Creatividad - Video", "App": "Runway", "Desarrollador": "Runway (EE.UU.)", "Website": "https://runwayml.com", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Herramientas para generación y edición de video (Gen-2/3)."},
+            {"Categoria": "Creatividad - Video", "App": "Synthesia", "Desarrollador": "Synthesia (Reino Unido)", "Website": "https://www.synthesia.io", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Crear videos con presentadores virtuales y texto a video."},
+            {"Categoria": "Creatividad - Audio", "App": "ElevenLabs", "Desarrollador": "ElevenLabs (EE.UU.)", "Website": "https://elevenlabs.io", "Plataformas": "Web, API", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Generación natural de voz y clonación con controles éticos."},
+            {"Categoria": "Creatividad - Audio", "App": "Descript", "Desarrollador": "Descript (EE.UU.)", "Website": "https://www.descript.com", "Plataformas": "Web, Desktop", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Transcripción, edición y overdub de audio con IA."},
+            {"Categoria": "Creatividad - Imagen", "App": "Adobe Firefly", "Desarrollador": "Adobe (EE.UU.)", "Website": "https://www.adobe.com/firefly", "Plataformas": "Web, Creative Cloud", "Modelo de Precio": "Suscripción (Creative Cloud)", "Descripción corta": "Generación de imágenes y recursos con integración a Adobe."},
+            {"Categoria": "Educación", "App": "Khanmigo", "Desarrollador": "Khan Academy", "Website": "https://www.khanacademy.org/khanmigo", "Plataformas": "Web", "Modelo de Precio": "Freemium / Donaciones", "Descripción corta": "Asistente educativo integrado en Khan Academy."},
+            {"Categoria": "Educación", "App": "Socratic", "Desarrollador": "Google", "Website": "https://socratic.org", "Plataformas": "iOS, Android", "Modelo de Precio": "Gratuito", "Descripción corta": "Ayuda para tareas mediante foto y explicación de pasos."},
+            {"Categoria": "Educación", "App": "QANDA", "Desarrollador": "Mathpresso (Corea)", "Website": "https://www.qanda.ai", "Plataformas": "iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Resolver y explicar problemas con cámara y chat IA."},
+            {"Categoria": "Investigación", "App": "Elicit", "Desarrollador": "Ought (EE.UU.)", "Website": "https://elicit.org", "Plataformas": "Web", "Modelo de Precio": "Gratuito", "Descripción corta": "Ayuda en revisión de literatura y resúmenes de papers."},
+            {"Categoria": "Investigación", "App": "Connected Papers", "Desarrollador": "Connected Papers", "Website": "https://www.connectedpapers.com", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Herramienta para explorar relaciones entre papers."},
+            {"Categoria": "Investigación", "App": "Scite.ai", "Desarrollador": "Scite", "Website": "https://scite.ai", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Analiza citas y la credibilidad de papers."},
+            {"Categoria": "Educación", "App": "Quizlet AI", "Desarrollador": "Quizlet (EE.UU.)", "Website": "https://quizlet.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Generador inteligente de tarjetas y tests de estudio."},
+            {"Categoria": "Educación", "App": "Wolfram Alpha", "Desarrollador": "Wolfram Research", "Website": "https://www.wolframalpha.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Motor computacional para preguntas técnicas y visualizaciones."},
+            {"Categoria": "Educación", "App": "Photomath", "Desarrollador": "Photomath Inc.", "Website": "https://photomath.com", "Plataformas": "iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Escanea ecuaciones y muestra pasos de solución."},
+            {"Categoria": "Productividad", "App": "GrammarlyGO", "Desarrollador": "Grammarly (EE.UU.)", "Website": "https://www.grammarly.com", "Plataformas": "Web, Extensiones, iOS, Android", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Corrección gramatical, tono y generación de contenido."},
+            {"Categoria": "Productividad", "App": "Otter.ai", "Desarrollador": "Otter (EE.UU.)", "Website": "https://otter.ai", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Transcribe reuniones y crea resúmenes automáticos."},
+            {"Categoria": "Productividad", "App": "Fathom", "Desarrollador": "Fathom", "Website": "https://fathom.video", "Plataformas": "Web, Integración Zoom", "Modelo de Precio": "Freemium", "Descripción corta": "Resumen y highlights de llamadas de Zoom."},
+            {"Categoria": "Productividad", "App": "Microsoft 365 Copilot", "Desarrollador": "Microsoft", "Website": "https://www.microsoft.com/microsoft-365/copilot", "Plataformas": "Web, Windows", "Modelo de Precio": "Suscripción empresarial", "Descripción corta": "Integración de IA en Word, Excel, PowerPoint."},
+            {"Categoria": "Productividad", "App": "Rewind AI", "Desarrollador": "Rewind (EE.UU.)", "Website": "https://www.rewind.ai", "Plataformas": "MacOS, iOS", "Modelo de Precio": "Pago", "Descripción corta": "Graba la actividad para búsqueda retrospectiva."},
+            {"Categoria": "Productividad", "App": "Superhuman", "Desarrollador": "Superhuman", "Website": "https://superhuman.com", "Plataformas": "Web, Desktop, iOS", "Modelo de Precio": "Suscripción", "Descripción corta": "Correo optimizado con atajos e IA para respuestas."},
+            {"Categoria": "Productividad", "App": "Trello + Butler AI", "Desarrollador": "Atlassian", "Website": "https://trello.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Tableros Kanban con automatizaciones impulsadas por IA."},
+            {"Categoria": "Productividad", "App": "Zapier AI / Automation", "Desarrollador": "Zapier", "Website": "https://zapier.com", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Automatiza tareas entre apps con triggers y IA."},
+            {"Categoria": "Productividad", "App": "Clockwise AI", "Desarrollador": "Clockwise", "Website": "https://www.getclockwise.com", "Plataformas": "Web, Integración Calendar", "Modelo de Precio": "Freemium", "Descripción corta": "Reorganiza horarios para foco y eficiencia."},
+            {"Categoria": "Productividad", "App": "Grain", "Desarrollador": "Grain", "Website": "https://grain.co", "Plataformas": "Web, Integración Zoom", "Modelo de Precio": "Freemium", "Descripción corta": "Captura segmentos útiles de llamadas para compartir."},
+            {"Categoria": "Marketing", "App": "Jasper", "Desarrollador": "Jasper AI", "Website": "https://www.jasper.ai", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Plataforma para crear posts, emails y anuncios con IA."},
+            {"Categoria": "Marketing", "App": "Writesonic", "Desarrollador": "Writesonic", "Website": "https://writesonic.com", "Plataformas": "Web", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Herramienta para crear textos publicitarios rápidamente."},
+            {"Categoria": "Marketing", "App": "Copy.ai", "Desarrollador": "Copy.ai", "Website": "https://www.copy.ai", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Genera descripciones, emails y posts sociales."},
+            {"Categoria": "Marketing", "App": "Canva Magic Studio", "Desarrollador": "Canva (Australia)", "Website": "https://www.canva.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium / Suscripción Pro", "Descripción corta": "Herramientas fáciles para crear imágenes, video y diseños."},
+            {"Categoria": "Marketing", "App": "HubSpot AI", "Desarrollador": "HubSpot", "Website": "https://www.hubspot.com", "Plataformas": "Web", "Modelo de Precio": "Freemium / Enterprise", "Descripción corta": "IA integrada en CRM para personalización y análisis."},
+            {"Categoria": "Marketing", "App": "Hootsuite Boost (AI)", "Desarrollador": "Hootsuite", "Website": "https://hootsuite.com", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Sugerencias y optimización de contenido social con IA."},
+            {"Categoria": "Marketing", "App": "Lately.ai", "Desarrollador": "Lately", "Website": "https://www.lately.ai", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Extrae clips y textos de podcasts/videos para redes."},
+            {"Categoria": "Marketing", "App": "SurferSEO", "Desarrollador": "Surfer", "Website": "https://surferseo.com", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Recomendaciones para ranking y creación de contenidos."},
+            {"Categoria": "Marketing", "App": "VidIQ (AI)", "Desarrollador": "VidIQ", "Website": "https://vidiq.com", "Plataformas": "Web, Extensiones", "Modelo de Precio": "Freemium", "Descripción corta": "Sugerencias de títulos, tags y análisis competitivo."},
+            {"Categoria": "Marketing", "App": "Later (AI)", "Desarrollador": "Later", "Website": "https://later.com", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Planificación y optimización de feeds visuales."},
+            {"Categoria": "Salud", "App": "Ada Health", "Desarrollador": "Ada Health (Alemania)", "Website": "https://ada.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Freemium", "Descripción corta": "Herramienta para evaluar síntomas y recomendar pasos."},
+            {"Categoria": "Salud", "App": "Babylon Health", "Desarrollador": "Babylon (Reino Unido)", "Website": "https://www.babylonhealth.com", "Plataformas": "Web, iOS, Android", "Modelo de Precio": "Suscripción / Servicio médico", "Descripción corta": "Soporte para consultas médicas y triage."},
+            {"Categoria": "Legal", "App": "Casetext (CoCounsel)", "Desarrollador": "Casetext (EE.UU.)", "Website": "https://casetext.com", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Búsqueda y generación asistida para abogados."},
+            {"Categoria": "Finanzas", "App": "Kensho / S&P Global (AI tools)", "Desarrollador": "S&P Global", "Website": "https://www.spglobal.com", "Plataformas": "Web", "Modelo de Precio": "Enterprise", "Descripción corta": "Herramientas para análisis de mercado y modelos financieros."},
+            {"Categoria": "Seguridad", "App": "Darktrace (AI)", "Desarrollador": "Darktrace", "Website": "https://www.darktrace.com", "Plataformas": "Enterprise", "Modelo de Precio": "Enterprise", "Descripción corta": "Ciberseguridad basada en modelos de comportamiento."},
+            {"Categoria": "Seguridad", "App": "SentinelOne (AI)", "Desarrollador": "SentinelOne", "Website": "https://www.sentinelone.com", "Plataformas": "Enterprise", "Modelo de Precio": "Enterprise", "Descripción corta": "Prevención y respuesta a amenazas automatizada."},
+            {"Categoria": "Finanzas", "App": "Kavout", "Desarrollador": "Kavout", "Website": "https://www.kavout.com", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Señales y puntuaciones financieras asistidas por IA."},
+            {"Categoria": "Salud", "App": "Corti", "Desarrollador": "Corti", "Website": "https://www.corti.ai", "Plataformas": "Web", "Modelo de Precio": "Enterprise", "Descripción corta": "Detecta señales y sugiere protocolos en tiempo real."},
+            {"Categoria": "Finanzas", "App": "Upstart (AI-powered lending)", "Desarrollador": "Upstart", "Website": "https://www.upstart.com", "Plataformas": "Web", "Modelo de Precio": "Servicio financiero", "Descripción corta": "Modelos alternativos para evaluación crediticia."},
+            {"Categoria": "Desarrollo", "App": "Tabnine", "Desarrollador": "Tabnine", "Website": "https://www.tabnine.com", "Plataformas": "IDEs, Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Asistente de codificación para múltiples lenguajes."},
+            {"Categoria": "Desarrollo", "App": "Hugging Face", "Desarrollador": "Hugging Face", "Website": "https://huggingface.co", "Plataformas": "Web, API", "Modelo de Precio": "Freemium", "Descripción corta": "Repositorio y servicios para modelos ML y datasets."},
+            {"Categoria": "Desarrollo", "App": "Weights & Biases", "Desarrollador": "WandB", "Website": "https://www.wandb.ai", "Plataformas": "Web", "Modelo de Precio": "Freemium / Enterprise", "Descripción corta": "Herramientas para seguimiento y reproducibilidad de modelos."},
+            {"Categoria": "Integración", "App": "Make (formerly Integromat)", "Desarrollador": "Make.com", "Website": "https://www.make.com", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Automatizaciones visuales con múltiples conectores."},
+            {"Categoria": "Integración", "App": "n8n", "Desarrollador": "n8n.io", "Website": "https://n8n.io", "Plataformas": "Web, Self-host", "Modelo de Precio": "Open-source / Paid", "Descripción corta": "Automatizaciones auto-hospedadas y flexibles."},
+            {"Categoria": "Utilidad", "App": "Revoice / Play.ht", "Desarrollador": "Play.ht", "Website": "https://play.ht", "Plataformas": "Web", "Modelo de Precio": "Suscripción", "Descripción corta": "Sintetizador de voz con múltiples estilos."},
+            {"Categoria": "Utilidad", "App": "Sora (OpenAI)", "Desarrollador": "OpenAI", "Website": "https://openai.com/sora", "Plataformas": "iOS (invite)", "Modelo de Precio": "Freemium (invite)", "Descripción corta": "App para crear y compartir videos IA con avatares/cameos."},
+            {"Categoria": "Utilidad", "App": "NightCafe", "Desarrollador": "NightCafe Studio", "Website": "https://nightcafe.studio", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Plataforma accesible para generar y compartir arte IA."},
+            {"Categoria": "Utilidad", "App": "DreamStudio (Stability)", "Desarrollador": "Stability AI", "Website": "https://dreamstudio.ai", "Plataformas": "Web", "Modelo de Precio": "Pago por uso", "Descripción corta": "Interfaz oficial para usar modelos de Stability AI."},
+            {"Categoria": "Entretenimiento", "App": "Character AI", "Desarrollador": "Character Technologies", "Website": "https://character.ai", "Plataformas": "Web, App", "Modelo de Precio": "Freemium", "Descripción corta": "Crea y chatea con personajes IA personalizados."},
+            {"Categoria": "Entretenimiento", "App": "Replika", "Desarrollador": "Luka Inc.", "Website": "https://replika.ai", "Plataformas": "iOS, Android, Web", "Modelo de Precio": "Freemium / Suscripción", "Descripción corta": "Chatbot diseñado para apoyo emocional y conversación."},
+            {"Categoria": "Creatividad - Música", "App": "Suno", "Desarrollador": "Suno (EE.UU.)", "Website": "https://www.suno.ai", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Crea pistas y stems musicales con modelos IA."},
+            {"Categoria": "Creatividad - Música", "App": "AIVA", "Desarrollador": "AIVA Technologies", "Website": "https://www.aiva.ai", "Plataformas": "Web", "Modelo de Precio": "Freemium", "Descripción corta": "Compositor IA para música instrumental y scores."},
+            {"Categoria": "Herramientas AI", "App": "Hume AI (affects)", "Desarrollador": "Hume AI", "Website": "https://www.hume.ai", "Plataformas": "Web, API", "Modelo de Precio": "Pago por uso", "Descripción corta": "APIs para detección y análisis afectivo."}
+        ];
+
+
+        // --- 2. ELEMENTOS DEL DOM ---
+        const appsGrid = document.getElementById('apps-grid');
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+        const priceFilter = document.getElementById('price-filter');
+        const platformFilter = document.getElementById('platform-filter');
+        const noResults = document.getElementById('no-results');
+
+        // --- 3. LÓGICA DE LA APLICACIÓN ---
+        
+        // Función para obtener las iniciales de un nombre de app
+        function getInitials(name) {
+            const words = name.split(' ');
+            if (words.length > 1) {
+                return (words[0][0] + words[1][0]).toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+        
+        // Función para renderizar las tarjetas de las apps
+        function renderApps(appsToRender) {
+            appsGrid.innerHTML = ''; // Limpiar la cuadrícula
+            if (appsToRender.length === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+            
+            appsToRender.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'app-card';
+                card.innerHTML = `
+                    <div class="app-header">
+                        <div class="app-logo-placeholder">${getInitials(app.App)}</div>
+                        <h3 class="app-title">${app.App}</h3>
+                    </div>
+                    <p class="app-description">${app['Descripción corta']}</p>
+                    <div class="app-footer">
+                        <span class="app-category">${app.Categoria}</span>
+                        <a href="${app.Website}" target="_blank" rel="noopener noreferrer" class="app-link">Visitar</a>
+                    </div>
+                `;
+                appsGrid.appendChild(card);
+            });
+        }
+
+        // Función para poblar los filtros dinámicamente
+        function populateFilters() {
+            const categories = new Set();
+            const priceModels = new Set();
+            const platforms = new Set();
+
+            appsData.forEach(app => {
+                categories.add(app.Categoria);
+                
+                // Normalizar modelos de precio
+                if (app['Modelo de Precio'].toLowerCase().includes('freemium')) priceModels.add('Freemium');
+                if (app['Modelo de Precio'].toLowerCase().includes('suscripción') || app['Modelo de Precio'].toLowerCase().includes('pago')) priceModels.add('Suscripción');
+                if (app['Modelo de Precio'].toLowerCase().includes('gratuito')) priceModels.add('Gratuito');
+                if (app['Modelo de Precio'].toLowerCase().includes('enterprise')) priceModels.add('Enterprise');
+
+                // Separar y añadir plataformas
+                app.Plataformas.split(',').forEach(p => platforms.add(p.trim()));
+            });
+
+            categories.forEach(cat => categoryFilter.innerHTML += `<option value="${cat}">${cat}</option>`);
+            priceModels.forEach(price => priceFilter.innerHTML += `<option value="${price}">${price}</option>`);
+            platforms.forEach(plat => platformFilter.innerHTML += `<option value="${plat}">${plat}</option>`);
+        }
+
+        // Función principal de filtrado
+        function filterAndSearch() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCategory = categoryFilter.value;
+            const selectedPrice = priceFilter.value;
+            const selectedPlatform = platformFilter.value;
+
+            const filteredApps = appsData.filter(app => {
+                const matchesSearch = app.App.toLowerCase().includes(searchTerm) || app['Descripción corta'].toLowerCase().includes(searchTerm);
+                const matchesCategory = !selectedCategory || app.Categoria === selectedCategory;
+                const matchesPrice = !selectedPrice || app['Modelo de Precio'].toLowerCase().includes(selectedPrice.toLowerCase());
+                const matchesPlatform = !selectedPlatform || app.Plataformas.toLowerCase().includes(selectedPlatform.toLowerCase());
+
+                return matchesSearch && matchesCategory && matchesPrice && matchesPlatform;
+            });
+
+            renderApps(filteredApps);
+        }
+        
+        // --- 4. INICIALIZACIÓN ---
+        
+        // Añadir listeners a los controles
+        searchInput.addEventListener('keyup', filterAndSearch);
+        categoryFilter.addEventListener('change', filterAndSearch);
+        priceFilter.addEventListener('change', filterAndSearch);
+        platformFilter.addEventListener('change', filterAndSearch);
+
+        // Carga inicial
+        document.addEventListener('DOMContentLoaded', () => {
+            populateFilters();
+            renderApps(appsData);
+        });
+
+    </script>
+</body>
+</html>
